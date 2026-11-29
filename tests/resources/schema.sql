@@ -85,6 +85,20 @@ CREATE TABLE form.response (
     CONSTRAINT fk_response_user FOREIGN KEY (user_id) REFERENCES auth.user_account (user_id)
 );
 
+-- V1 baseline (+ V31's UNIQUE (task_id, user_id)): who a task is assigned to.
+-- temp_task_picker and the reminder query only ask whether a task has any
+-- rows and whether one of them is a given user's.
+CREATE TABLE form.assignment (
+    assignment_id uuid DEFAULT gen_random_uuid() NOT NULL,
+    task_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    status character varying NOT NULL DEFAULT 'NOT_STARTED',
+    CONSTRAINT pk_assignment PRIMARY KEY (assignment_id),
+    CONSTRAINT uq_assignment_task_user UNIQUE (task_id, user_id),
+    CONSTRAINT fk_assignment_task FOREIGN KEY (task_id) REFERENCES form.task (task_id),
+    CONSTRAINT fk_assignment_user FOREIGN KEY (user_id) REFERENCES auth.user_account (user_id)
+);
+
 CREATE TABLE form.question (
     question_id uuid DEFAULT gen_random_uuid() NOT NULL,
     section_id uuid NOT NULL,
@@ -197,3 +211,27 @@ CREATE TABLE agriculture.plot (
     CONSTRAINT pk_plot PRIMARY KEY (plot_id),
     CONSTRAINT fk_plot_farm FOREIGN KEY (farm_id) REFERENCES agriculture.farm (farm_id)
 );
+
+-- form.handler_registry (database V30, US2-13) -- read by
+-- src/line/handler_registry.py to know which handlers need a parent picked
+-- first. Only the columns that module reads, seeded with V30's child rows
+-- (plus one standalone row) exactly as the migration inserts them. Static
+-- reference data: deliberately NOT in tests/integration/conftest.py's
+-- cleanup list, so every test sees it.
+CREATE TABLE form.handler_registry (
+    handler character varying NOT NULL,
+    parent_handler character varying,
+    parent_field character varying,
+    is_active boolean NOT NULL DEFAULT true,
+    CONSTRAINT pk_handler_registry PRIMARY KEY (handler)
+);
+
+INSERT INTO form.handler_registry (handler, parent_handler, parent_field) VALUES
+    ('farm_activity', NULL, NULL),
+    ('harvest', NULL, NULL),
+    ('batch', NULL, NULL),
+    ('farm_activity_fertilizer', 'farm_activity', 'farm_activity_id'),
+    ('farm_activity_chemical', 'farm_activity', 'farm_activity_id'),
+    ('harvest_grade_detail', 'harvest', 'harvest_id'),
+    ('fermentation_batch', 'batch', 'batch_id'),
+    ('drying_batch', 'batch', 'batch_id');
