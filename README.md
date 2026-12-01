@@ -1,5 +1,8 @@
 # Cocoa Chatbot Service
 
+> [!IMPORTANT]
+> **Retired.** This standalone chatbot service has been replaced by **[backend-hub](https://github.com/Cocoa-CUSAR-dev/backend-hub)**. The LINE webhook, LIFF to-do list, conversations and reminders all moved into backend-hub, and nothing calls this service any more. See [docs-and-plan#257](https://github.com/Cocoa-CUSAR-dev/docs-and-plan/issues/257) (the migration) and [#267](https://github.com/Cocoa-CUSAR-dev/docs-and-plan/issues/267) (the shutdown). This repo is kept read-only for reference; make changes in backend-hub.
+
 The LINE OA AI chatbot for the Cocoa Supply Chain Databank (Is Thai Cacao) — the new Phase I work that lets farmers submit data by chatting in LINE instead of only through the mobile app. See [AGENTS.md](./AGENTS.md) for the same conventions in a terse, AI-agent-facing format.
 
 ## Role in the plan
